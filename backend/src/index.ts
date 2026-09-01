@@ -9,14 +9,20 @@ import purchaseRoutes from './routes/purchases';
 const app = express();
 const PORT = Number(process.env.PORT ?? 4000);
 
+const corsOrigins = [
+  'http://localhost:5173',
+  'http://localhost:4173',
+  'capacitor://localhost',
+  'ionic://localhost',
+  'https://brainbattle.cashnova.website',
+  ...(process.env.CORS_ORIGINS?.split(',').map((o) => o.trim()) ?? []).filter(
+    Boolean,
+  ),
+];
+
 app.use(
   cors({
-    origin: [
-      'http://localhost:5173',
-      'http://localhost:4173',
-      'capacitor://localhost',
-      'ionic://localhost',
-    ],
+    origin: corsOrigins,
     credentials: true,
   }),
 );

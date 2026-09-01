@@ -107,7 +107,7 @@ export function PrivacyPage() {
         <h3>Contact</h3>
         <p>
           For privacy-related questions email:{' '}
-          <strong>privacy@brainbattle.app</strong>
+          <strong>privacy@cashnova.website</strong>
         </p>
       </Section>
     </Wrap>

@@ -8,7 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "prettier:fix": "prettier --write ."
+    "prettier:fix": "prettier --write .",
+    "maestro:test": "maestro test .maestro/flows/smoke.yaml",
+    "maestro:screenshots": "bash scripts/capture-appstore-screenshots.sh",
+    "maestro:iap-screenshots": "bash scripts/capture-iap-screenshots.sh",
+    "maestro:upload-screenshots": "cd ios && fastlane upload_screenshots"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.1",

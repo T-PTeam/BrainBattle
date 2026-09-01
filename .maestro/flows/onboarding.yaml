@@ -1,0 +1,11 @@
+appId: com.rabin.brainbattle
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn:
+    text: 'Cancel'
+    optional: true
+- extendedWaitUntil:
+    visible: 'BRAIN'
+    timeout: 30000

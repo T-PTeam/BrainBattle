@@ -1,0 +1,44 @@
+appId: com.rabin.brainbattle
+---
+- runFlow: onboarding.yaml
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: donate
+- extendedWaitUntil:
+    visible: 'Донат · монети'
+    timeout: 10000
+- takeScreenshot: ${SCREENSHOT_DIR}/01-all-packs
+- tapOn:
+    text: '.*Малий пак.*'
+- extendedWaitUntil:
+    visible: '.*Підтвердити донат.*'
+    timeout: 5000
+- takeScreenshot: ${SCREENSHOT_DIR}/com.rabin.brainbattle.mobile.coins1000
+- tapOn:
+    text: 'Закрити'
+    index: 1
+- tapOn:
+    text: '.*Середній пак.*'
+- extendedWaitUntil:
+    visible: '.*Підтвердити донат.*'
+    timeout: 5000
+- takeScreenshot: ${SCREENSHOT_DIR}/com.rabin.brainbattle.mobile.coins5000
+- tapOn:
+    text: 'Закрити'
+    index: 1
+- tapOn:
+    text: '.*Великий пак.*'
+- extendedWaitUntil:
+    visible: '.*Підтвердити донат.*'
+    timeout: 5000
+- takeScreenshot: ${SCREENSHOT_DIR}/com.rabin.brainbattle.mobile.coins15000
+- tapOn:
+    text: 'Закрити'
+    index: 1
+- tapOn:
+    text: '.*Мега пак.*'
+- extendedWaitUntil:
+    visible: '.*Підтвердити донат.*'
+    timeout: 5000
+- takeScreenshot: ${SCREENSHOT_DIR}/com.rabin.brainbattle.mobile.coins50000

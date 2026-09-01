@@ -1,0 +1,21 @@
+appId: com.rabin.brainbattle
+---
+- runFlow: onboarding.yaml
+- assertVisible: 'BRAIN'
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: inventory
+- assertVisible: 'Інвентар'
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: shop
+- assertVisible: 'Магазин'
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: battle/quick
+- extendedWaitUntil:
+    notVisible: 'Шукаємо гравців онлайн…'
+    timeout: 25000

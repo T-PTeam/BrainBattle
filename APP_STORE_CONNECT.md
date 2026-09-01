@@ -18,14 +18,15 @@
 
 ## 2. App Store Connect — App Information
 
-| Field                | Value                                                                |
-| -------------------- | -------------------------------------------------------------------- |
-| Name                 | BrainBattle                                                          |
-| Subtitle             | Quiz & Battle Game                                                   |
-| Privacy Policy URL   | `https://brainbattle.app/privacy` (or host the in-app page publicly) |
-| Support URL          | `https://brainbattle.app/support`                                    |
-| Category (Primary)   | Games → Trivia                                                       |
-| Category (Secondary) | Education                                                            |
+| Field                | Value                                             |
+| -------------------- | ------------------------------------------------- |
+| Name                 | BrainBattle                                       |
+| Subtitle             | Quiz & Battle Game                                |
+| Privacy Policy URL   | `https://brainbattle.cashnova.website/privacy`    |
+| Support URL          | `https://brainbattle.cashnova.website/support`    |
+| Marketing URL        | `https://brainbattle.cashnova.website` (optional) |
+| Category (Primary)   | Games → Trivia                                    |
+| Category (Secondary) | Education                                         |
 
 ### Description (up to 4000 chars)
 
@@ -188,7 +189,7 @@ Steps to test:
 In-App Purchases: coin packs are consumable. No subscription. No auto-renewal.
 No account is required to play; registration only saves a username.
 
-If there are any issues accessing the app, please contact: support@brainbattle.app
+If there are any issues accessing the app, please contact: support@cashnova.website
 ```
 
 ---
@@ -265,23 +266,86 @@ File → Take Screenshot (or Cmd+S in Simulator)
 
 ---
 
-## 14. Privacy Policy hosting
+## 14. Domain setup (cashnova.website + DigitalOcean)
 
-The in-app Privacy Policy page (`/privacy`) is accessible without login. For the public URL required by Apple, you can:
+**Droplet IP:** `68.183.77.29`
 
-**Option A — GitHub Pages (free)**
+| Purpose        | URL                                             |
+| -------------- | ----------------------------------------------- |
+| Web app        | `https://brainbattle.cashnova.website`          |
+| Privacy Policy | `https://brainbattle.cashnova.website/privacy/` |
+| Support        | `https://brainbattle.cashnova.website/support/` |
+| Backend API    | `https://api.brainbattle.cashnova.website`      |
+
+### DNS (registrar or Cloudflare)
+
+| Type | Name              | Value          |
+| ---- | ----------------- | -------------- |
+| A    | `brainbattle`     | `68.183.77.29` |
+| A    | `api.brainbattle` | `68.183.77.29` |
+
+If using Cloudflare, set proxy to **DNS only** (grey cloud) until SSL is working, or use Full SSL after certbot.
+
+### One-time server setup (SSH into droplet)
 
 ```bash
-# Deploy the built app to GitHub Pages at https://<user>.github.io/brainbattle/
-# The privacy route will be accessible at https://<user>.github.io/brainbattle/#/privacy
+ssh root@68.183.77.29
+git clone https://github.com/T-PTeam/BrainBattle.git /opt/brainbattle-src
+cd /opt/brainbattle-src
+bash deploy/setup-droplet.sh
 ```
 
-**Option B — Simple static page**  
-Create a single `privacy.html` file and host it on any static host (Netlify, Vercel free tier, GitHub Pages).
+Create backend env on the server:
+
+```bash
+cp /opt/brainbattle-src/backend/.env.example /opt/brainbattle/backend/.env
+nano /opt/brainbattle/backend/.env
+```
+
+Set at minimum:
+
+```
+PORT=4000
+DATABASE_URL=postgresql://postgres:YOUR_PG_PASSWORD@localhost:5432/brainbattle
+JWT_SECRET=<random-32+-char-string>
+APPLE_BUNDLE_ID=com.rabin.brainbattle.mobile
+NODE_ENV=production
+```
+
+Set postgres password:
+
+```bash
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'YOUR_PG_PASSWORD';"
+```
+
+Enable HTTPS:
+
+```bash
+certbot --nginx -d brainbattle.cashnova.website -d api.brainbattle.cashnova.website
+```
+
+### Deploy from your Mac
+
+```bash
+cp .env.production.example .env.production
+bash deploy/deploy-remote.sh root@68.183.77.29
+```
+
+Static pages at `/privacy/` and `/support/` are included in `public/` and work without the app hash route.
 
 ---
 
-## 15. Backend deployment (Node/PostgreSQL)
+## 15. Privacy Policy hosting
+
+Apple requires a public URL. With the DigitalOcean setup above, use:
+
+`https://brainbattle.cashnova.website/privacy/`
+
+No extra hosting needed.
+
+---
+
+## 16. Backend deployment (Node/PostgreSQL)
 
 ```bash
 cd backend
@@ -296,16 +360,16 @@ npm start           # production server
 
 Recommended hosting: **Railway.app** or **Render.com** (both have free tiers and PostgreSQL add-ons).
 
-After deploying, set `VITE_API_URL=https://your-backend-url.com` in the frontend `.env` before running `npm run build`.
+After deploying, set `VITE_API_URL=https://api.brainbattle.cashnova.website` in the frontend `.env` before running `npm run build`.
 
 ---
 
-## 16. Environment files
+## 17. Environment files
 
 ### Frontend `.env` (create at project root, not committed)
 
 ```
-VITE_API_URL=https://your-backend-url.com
+VITE_API_URL=https://api.brainbattle.cashnova.website
 ```
 
 ### Backend `.env` (create inside `backend/`, not committed)
@@ -320,7 +384,7 @@ NODE_ENV=production
 
 ---
 
-## 17. Submission checklist
+## 18. Submission checklist
 
 - [ ] All IAP products created and marked "Ready to Submit" in App Store Connect
 - [ ] App icon (1024×1024) added in Xcode

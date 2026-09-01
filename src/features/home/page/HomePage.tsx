@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '../../../context/LanguageContext';
 import { usePlayer } from '../../../context/PlayerContext';
 import {
@@ -75,11 +75,18 @@ function useDailyCountdown() {
 
 export function HomePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { player, claimDaily } = usePlayer();
   const { t } = useLanguage();
   const countdown = useDailyCountdown();
   const xpPct = (player.xp / player.xpToNext) * 100;
   const [donateOpen, setDonateOpen] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get('donate') === '1') {
+      setDonateOpen(true);
+    }
+  }, [searchParams]);
 
   const dailyAvailable = canClaimDaily(player.lastDailyClaim);
   const previewStreak = nextDailyStreak(

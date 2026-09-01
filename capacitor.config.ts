@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.rabin.brainbattle.mobile',
+  appId: 'com.rabin.brainbattle',
   appName: 'BrainBattle',
   webDir: 'dist',
   server: {

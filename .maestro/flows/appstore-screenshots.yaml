@@ -1,0 +1,76 @@
+appId: com.rabin.brainbattle
+---
+- runFlow: onboarding.yaml
+- takeScreenshot: ${SCREENSHOT_DIR}/01-home
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: inventory
+- extendedWaitUntil:
+    visible: 'Інвентар'
+    timeout: 10000
+- takeScreenshot: ${SCREENSHOT_DIR}/02-inventory
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: shop
+- extendedWaitUntil:
+    visible: 'Магазин'
+    timeout: 10000
+- takeScreenshot: ${SCREENSHOT_DIR}/03-shop
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: shop/frames
+- extendedWaitUntil:
+    visible: 'Рамки'
+    timeout: 10000
+- takeScreenshot: ${SCREENSHOT_DIR}/04-frames
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: quests
+- extendedWaitUntil:
+    visible: 'Квести'
+    timeout: 10000
+- takeScreenshot: ${SCREENSHOT_DIR}/05-quests
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: rating
+- extendedWaitUntil:
+    visible: 'Досягнення'
+    timeout: 10000
+- takeScreenshot: ${SCREENSHOT_DIR}/06-rating
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: friends
+- extendedWaitUntil:
+    visible: 'Друзі'
+    timeout: 10000
+- takeScreenshot: ${SCREENSHOT_DIR}/07-friends
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: settings
+- extendedWaitUntil:
+    visible: 'Закрити'
+    timeout: 10000
+- takeScreenshot: ${SCREENSHOT_DIR}/08-settings
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: battle/versus
+- extendedWaitUntil:
+    visible: '.*1 НА 1.*'
+    timeout: 15000
+- takeScreenshot: ${SCREENSHOT_DIR}/09-versus
+- runFlow:
+    file: open-deep-link.yaml
+    env:
+      PATH: battle/quick
+- extendedWaitUntil:
+    notVisible: 'Шукаємо гравців онлайн…'
+    timeout: 25000
+- takeScreenshot: ${SCREENSHOT_DIR}/10-battle

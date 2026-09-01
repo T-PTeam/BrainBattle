@@ -1,0 +1,8 @@
+appId: com.rabin.brainbattle
+---
+- openLink: brainbattle://${PATH}
+- runFlow:
+    when:
+      visible: 'Open'
+    commands:
+      - tapOn: 'Open'

@@ -1,0 +1,54 @@
+default_platform(:ios)
+
+platform :ios do
+  desc 'Create App Store Connect app record'
+  lane :create_app do
+    produce(
+      app_name: 'BrainBattle',
+      app_identifier: 'com.rabin.brainbattle.mobile',
+      sku: 'brainbattle-ios-rabin-2026-01',
+      language: 'uk',
+      team_id: '9N54Y9732J',
+      skip_devcenter: false
+    )
+  end
+
+  desc 'Build archive and upload to TestFlight'
+  lane :beta do
+    sh('cd ../.. && npm run build')
+    sh('cd ../.. && npx cap sync ios')
+
+    build_app(
+      project: 'App/App.xcodeproj',
+      scheme: 'App',
+      export_method: 'app-store',
+      output_directory: './build/export',
+      output_name: 'BrainBattle.ipa',
+      xcargs: 'DEVELOPMENT_TEAM=9N54Y9732J',
+      export_options: {
+        method: 'app-store',
+        teamID: '9N54Y9732J',
+        uploadSymbols: true
+      }
+    )
+
+    upload_to_testflight(
+      skip_waiting_for_build_processing: true,
+      distribute_external: false
+    )
+  end
+
+  desc 'Upload App Store screenshots'
+  lane :upload_screenshots do
+    deliver(
+      app_identifier: 'com.rabin.brainbattle',
+      skip_binary_upload: true,
+      skip_metadata: true,
+      skip_app_version_update: true,
+      skip_screenshots: false,
+      overwrite_screenshots: true,
+      force: true,
+      precheck_include_in_app_purchases: false
+    )
+  end
+end

@@ -7,6 +7,7 @@ import { LanguageProvider } from './context/LanguageContext';
 import { PlayerProvider } from './context/PlayerContext';
 import { SettingsUiProvider } from './context/SettingsUiContext';
 import { OnboardingGate } from './features/auth/components/OnboardingGate';
+import { DeepLinkListener } from './features/auth/components/DeepLinkListener';
 import { NicknamePage } from './features/auth/page/NicknamePage';
 import { RegisterPage } from './features/auth/page/RegisterPage';
 import { BattlePage } from './features/battle/page/BattlePage';
@@ -31,6 +32,7 @@ export default function App() {
             <SettingsUiProvider>
               <FriendRoomProvider>
                 <HashRouter>
+                  <DeepLinkListener />
                   <Routes>
                     <Route element={<OnboardingGate />}>
                       <Route path="register" element={<RegisterPage />} />
