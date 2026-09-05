@@ -194,7 +194,7 @@ export function VersusLobbyScreen({ onCancel }: VersusLobbyScreenProps) {
 
       <MatchActions>
         {role === 'host' && status === 'ready' && rival && (
-          <StartBtn type="button" onClick={startBattle}>
+          <StartBtn type="button" onClick={() => startBattle()}>
             ПОЧАТИ БИТВУ
           </StartBtn>
         )}

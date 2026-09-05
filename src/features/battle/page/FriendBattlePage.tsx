@@ -6,7 +6,7 @@ import {
 } from '../../../components/layout/styled-components/Layout.styles';
 import { useFriendRoom } from '../../../context/FriendRoomContext';
 import { usePlayer } from '../../../context/PlayerContext';
-import type { BattleResult } from '../../../types/game';
+import type { AnswerReviewItem, BattleResult } from '../../../types/game';
 import { rollWinCoins } from '../../home/utils/player';
 import { SkinAvatar } from '../../shop/components/SkinAvatar';
 import { DefeatScreen } from '../components/DefeatScreen';
@@ -63,6 +63,7 @@ export function FriendBattlePage() {
   const [brokenStreak] = useState(player.streak);
   const [waitingRival, setWaitingRival] = useState(false);
   const [resultSaved, setResultSaved] = useState(false);
+  const [answers, setAnswers] = useState<AnswerReviewItem[]>([]);
 
   const timerRef = useRef<number | null>(null);
   const questionStartedAt = useRef(Date.now());
@@ -77,7 +78,7 @@ export function FriendBattlePage() {
 
   useEffect(() => {
     if (!questions || status !== 'playing') {
-      navigate('/friends');
+      navigate('/');
     }
   }, [navigate, questions, status]);
 
@@ -98,9 +99,9 @@ export function FriendBattlePage() {
         setRivalFinished(true);
       }
       if (msg.type === 'leave') {
-        window.alert('Друг вийшов із битви');
+        window.alert('Суперник вийшов із битви');
         leaveRoom();
-        navigate('/friends');
+        navigate('/');
       }
     });
   }, [leaveRoom, navigate, subscribe]);
@@ -120,6 +121,7 @@ export function FriendBattlePage() {
       theirScore: number,
       theirCorrect: number,
       theirMaxStreak: number,
+      finalAnswers: AnswerReviewItem[],
     ) => {
       const won = myScore >= theirScore;
       const battleResult: BattleResult = {
@@ -131,6 +133,7 @@ export function FriendBattlePage() {
         won,
         xpGained: won ? 55 + myCorrect * 15 : 20 + myCorrect * 3,
         coinsGained: won ? rollWinCoins(player.rating) : 0,
+        answers: finalAnswers,
       };
 
       if (!resultSaved) {
@@ -160,11 +163,17 @@ export function FriendBattlePage() {
       rivalFinal.score,
       rivalFinal.correct,
       rivalFinal.maxStreak,
+      answers,
     );
-  }, [rivalFinal, rivalFinished, showResult, waitingRival]);
+  }, [answers, rivalFinal, rivalFinished, showResult, waitingRival]);
 
   const endMine = useCallback(
-    (finalScore: number, finalCorrect: number, finalMaxStreak: number) => {
+    (
+      finalScore: number,
+      finalCorrect: number,
+      finalMaxStreak: number,
+      finalAnswers: AnswerReviewItem[],
+    ) => {
       myFinalRef.current = {
         score: finalScore,
         correct: finalCorrect,
@@ -185,6 +194,7 @@ export function FriendBattlePage() {
           rivalFinal.score,
           rivalFinal.correct,
           rivalFinal.maxStreak,
+          finalAnswers,
         );
       } else {
         setWaitingRival(true);
@@ -194,7 +204,12 @@ export function FriendBattlePage() {
   );
 
   const goNext = useCallback(
-    (nextScore: number, nextCorrect: number, nextMaxStreak: number) => {
+    (
+      nextScore: number,
+      nextCorrect: number,
+      nextMaxStreak: number,
+      nextAnswers: AnswerReviewItem[],
+    ) => {
       if (!questions) return;
       const isLast = index >= questions.length - 1;
       if (!isLast) {
@@ -206,7 +221,7 @@ export function FriendBattlePage() {
         questionStartedAt.current = Date.now();
         return;
       }
-      endMine(nextScore, nextCorrect, nextMaxStreak);
+      endMine(nextScore, nextCorrect, nextMaxStreak, nextAnswers);
     },
     [endMine, index, questions],
   );
@@ -226,6 +241,17 @@ export function FriendBattlePage() {
       const isCorrect =
         optionIndex !== null && optionIndex === question.correctIndex;
       setSelected(optionIndex);
+
+      const reviewItem: AnswerReviewItem = {
+        questionId: question.id,
+        text: question.text,
+        options: question.options,
+        selectedIndex: optionIndex,
+        correctIndex: question.correctIndex,
+        correct: isCorrect,
+      };
+      const nextAnswers = [...answers, reviewItem];
+      setAnswers(nextAnswers);
 
       let nextScore = score;
       let nextCorrect = correctCount;
@@ -254,10 +280,11 @@ export function FriendBattlePage() {
       });
 
       window.setTimeout(() => {
-        goNext(nextScore, nextCorrect, nextMax);
+        goNext(nextScore, nextCorrect, nextMax, nextAnswers);
       }, 850);
     },
     [
+      answers,
       correctCount,
       goNext,
       index,
@@ -294,8 +321,8 @@ export function FriendBattlePage() {
         <AppShell>
           <FullPage>
             <BattleWrap>
-              <ModeBadge>Друг проти друга</ModeBadge>
-              <QuestionText>Чекаємо результат друга…</QuestionText>
+              <ModeBadge>Онлайн битва</ModeBadge>
+              <QuestionText>Чекаємо результат суперника…</QuestionText>
               <RivalBar>
                 <span>
                   {player.name}: {score}
@@ -322,8 +349,8 @@ export function FriendBattlePage() {
         <BattleWrap>
           {waitingRival ? (
             <>
-              <ModeBadge>Друг проти друга</ModeBadge>
-              <QuestionText>Ти фінішував! Чекаємо друга…</QuestionText>
+              <ModeBadge>Онлайн битва</ModeBadge>
+              <QuestionText>Ти фінішував! Чекаємо суперника…</QuestionText>
               <RivalBar>
                 <span>
                   {player.name}: {score}
@@ -343,13 +370,14 @@ export function FriendBattlePage() {
               rivalSkinId={rival?.skinId}
               answerTimeSec={answerTimeSec}
               brokenStreak={brokenStreak}
+              answers={answers}
               onHome={() => {
                 leaveRoom();
                 navigate('/');
               }}
               onRetry={() => {
                 leaveRoom();
-                navigate('/friends');
+                navigate('/battle/quick');
               }}
             />
           ) : finished && result ? (
@@ -367,13 +395,14 @@ export function FriendBattlePage() {
                 Math.round(answerTimeSec / Math.max(1, result.total)) + 2,
               )}
               winStreak={player.streak}
+              answers={answers}
               onHome={() => {
                 leaveRoom();
                 navigate('/');
               }}
               onRetry={() => {
                 leaveRoom();
-                navigate('/friends');
+                navigate('/battle/quick');
               }}
             />
           ) : (
@@ -383,13 +412,13 @@ export function FriendBattlePage() {
                   type="button"
                   onClick={() => {
                     leaveRoom();
-                    navigate('/friends');
+                    navigate('/');
                   }}
                   aria-label="Назад"
                 >
                   ←
                 </BackBtn>
-                <ModeBadge>Друг проти друга</ModeBadge>
+                <ModeBadge>Онлайн битва</ModeBadge>
                 <ScoreChip>{score}</ScoreChip>
               </BattleTop>
 

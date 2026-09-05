@@ -32,9 +32,9 @@ interface FriendRoomContextValue {
   error: string;
   rival: FriendPlayerInfo | null;
   questions: Question[] | null;
-  createRoom: (me: FriendPlayerInfo) => Promise<void>;
+  createRoom: (me: FriendPlayerInfo, forcedCode?: string) => Promise<void>;
   joinRoom: (code: string, me: FriendPlayerInfo) => Promise<void>;
-  startBattle: () => void;
+  startBattle: (questionCount?: number) => void;
   sendMessage: (msg: FriendRoomMessage) => void;
   subscribe: (handler: (msg: FriendRoomMessage) => void) => () => void;
   leaveRoom: () => void;
@@ -122,7 +122,7 @@ export function FriendRoomProvider({ children }: { children: ReactNode }) {
   );
 
   const createRoom = useCallback(
-    async (me: FriendPlayerInfo) => {
+    async (me: FriendPlayerInfo, forcedCode?: string) => {
       cleanup();
       meRef.current = me;
       setRival(null);
@@ -131,7 +131,14 @@ export function FriendRoomProvider({ children }: { children: ReactNode }) {
       setRole('host');
       setStatus('creating');
 
-      const nextCode = generateRoomCode();
+      const nextCode = forcedCode
+        ? normalizeRoomCode(forcedCode)
+        : generateRoomCode();
+      if (nextCode.length < 4) {
+        setError('Невірний код кімнати');
+        setStatus('error');
+        return;
+      }
       setCode(nextCode);
 
       await new Promise<void>((resolve, reject) => {
@@ -220,14 +227,18 @@ export function FriendRoomProvider({ children }: { children: ReactNode }) {
     [bindConnection, cleanup],
   );
 
-  const startBattle = useCallback(() => {
-    if (role !== 'host' || !connRef.current?.open) return;
-    const rating = meRef.current?.rating ?? 1000;
-    const round = pickQuestions(8, undefined, rating);
-    setQuestions(round);
-    setStatus('playing');
-    connRef.current.send({ type: 'start', questions: round });
-  }, [role]);
+  const startBattle = useCallback(
+    (questionCount = 8) => {
+      if (role !== 'host' || !connRef.current?.open) return;
+      const rating = meRef.current?.rating ?? 1000;
+      const count = Math.max(5, Math.min(15, questionCount));
+      const round = pickQuestions(count, undefined, rating);
+      setQuestions(round);
+      setStatus('playing');
+      connRef.current.send({ type: 'start', questions: round });
+    },
+    [role],
+  );
 
   const sendMessage = useCallback((msg: FriendRoomMessage) => {
     if (connRef.current?.open) {

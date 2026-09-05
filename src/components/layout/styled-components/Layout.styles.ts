@@ -30,7 +30,8 @@ export const PageScroll = styled.main`
   height: calc(100% - 78px);
   min-height: 0;
   overflow-y: auto;
-  padding: 18px 16px calc(100px + env(safe-area-inset-bottom));
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px
+    calc(100px + env(safe-area-inset-bottom, 0px));
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 `;
@@ -38,5 +39,6 @@ export const PageScroll = styled.main`
 export const FullPage = styled.main`
   height: 100%;
   overflow-y: auto;
-  padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px
+    calc(28px + env(safe-area-inset-bottom, 0px));
 `;

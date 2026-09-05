@@ -1,7 +1,12 @@
 import { rankTitle } from '../../home/utils/player';
 import { FramedAvatar } from '../../shop/components/FramedAvatar';
 import { SkinAvatar } from '../../shop/components/SkinAvatar';
-import type { BattleResult, PlayerState } from '../../../types/game';
+import type {
+  AnswerReviewItem,
+  BattleResult,
+  PlayerState,
+} from '../../../types/game';
+import { AnswerReview } from './AnswerReview';
 import {
   Block,
   BlockTitle,
@@ -41,6 +46,7 @@ interface DefeatScreenProps {
   rivalSkinId?: string;
   answerTimeSec: number;
   brokenStreak: number;
+  answers?: AnswerReviewItem[];
   onHome: () => void;
   onRetry: () => void;
 }
@@ -53,6 +59,7 @@ export function DefeatScreen({
   rivalSkinId = 'novice',
   answerTimeSec,
   brokenStreak,
+  answers = result.answers ?? [],
   onHome,
   onRetry,
 }: DefeatScreenProps) {
@@ -132,6 +139,8 @@ export function DefeatScreen({
         <span className="icon">🧠</span>
         Поразки роблять тебе сильнішим! Аналізуй, тренуйся і перемагай!
       </MotivateBanner>
+
+      <AnswerReview answers={answers} />
 
       <DefeatActions>
         <DefeatHomeBtn type="button" onClick={onHome}>

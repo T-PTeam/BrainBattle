@@ -2,7 +2,12 @@ import { rankTitle } from '../../home/utils/player';
 import { CoinIcon } from '../../shop/components/CoinIcon';
 import { FramedAvatar } from '../../shop/components/FramedAvatar';
 import { SkinAvatar } from '../../shop/components/SkinAvatar';
-import type { BattleResult, PlayerState } from '../../../types/game';
+import type {
+  AnswerReviewItem,
+  BattleResult,
+  PlayerState,
+} from '../../../types/game';
+import { AnswerReview } from './AnswerReview';
 import {
   BigScore,
   Block,
@@ -55,6 +60,7 @@ interface VictoryScreenProps {
   answerTimeSec: number;
   rivalAvgTimeSec: number;
   winStreak: number;
+  answers?: AnswerReviewItem[];
   onHome: () => void;
   onRetry: () => void;
 }
@@ -70,6 +76,7 @@ export function VictoryScreen({
   answerTimeSec,
   rivalAvgTimeSec,
   winStreak,
+  answers = result.answers ?? [],
   onHome,
   onRetry,
 }: VictoryScreenProps) {
@@ -191,6 +198,8 @@ export function VictoryScreen({
           </ChestHint>
         </LevelRow>
       </Block>
+
+      <AnswerReview answers={answers} />
 
       <VictoryActions>
         <VictoryHomeBtn type="button" onClick={onHome}>

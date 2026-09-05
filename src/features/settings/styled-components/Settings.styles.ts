@@ -14,7 +14,8 @@ export const SettingsPanel = styled.div`
   width: 100%;
   max-height: 88%;
   overflow-y: auto;
-  padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 16px
+    calc(28px + env(safe-area-inset-bottom, 0px));
   border-radius: 22px 22px 0 0;
   background: linear-gradient(180deg, #1a1430 0%, #0b0b16 100%);
   border: 1px solid rgba(167, 139, 250, 0.35);

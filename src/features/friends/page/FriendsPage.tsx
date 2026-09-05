@@ -181,7 +181,7 @@ export function FriendsPage() {
 
           <ActionStack>
             {role === 'host' && status === 'ready' && (
-              <PrimaryBtn type="button" onClick={startBattle}>
+              <PrimaryBtn type="button" onClick={() => startBattle()}>
                 Почати битву
               </PrimaryBtn>
             )}

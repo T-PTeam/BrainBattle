@@ -5,7 +5,7 @@ export const modeLabels: Record<GameMode, string> = {
   quick: 'ШВИДКА БИТВА',
   versus: '1 НА 1',
   tournament: 'ТУРНІР',
-  duel: 'ДУЕЛЬ',
+  duel: 'КОМПʼЮТЕР',
   series: 'СЕРІЯ',
   daily: 'БИТВА ДНЯ',
 };

@@ -5,7 +5,12 @@ import {
   FullPage,
 } from '../../../components/layout/styled-components/Layout.styles';
 import { usePlayer } from '../../../context/PlayerContext';
-import type { BattleResult, GameMode, Question } from '../../../types/game';
+import type {
+  AnswerReviewItem,
+  BattleResult,
+  GameMode,
+  Question,
+} from '../../../types/game';
 import { rollWinCoins } from '../../home/utils/player';
 import { SkinAvatar } from '../../shop/components/SkinAvatar';
 import { DefeatScreen } from '../components/DefeatScreen';
@@ -52,6 +57,15 @@ const validModes: GameMode[] = [
   'daily',
 ];
 
+const COMPUTER_RIVAL: OnlineRival = {
+  name: 'Компʼютер',
+  emoji: '🤖',
+  skinId: 'novice',
+  level: 1,
+  rating: 1000,
+  city: 'AI',
+};
+
 export function BattlePage() {
   const { mode: modeParam } = useParams();
   const mode = (
@@ -77,6 +91,8 @@ export function BattlePage() {
 function StandardBattlePage({ mode }: { mode: GameMode }) {
   const navigate = useNavigate();
   const { player, finishBattle } = usePlayer();
+  const isComputer = mode === 'duel';
+  const isOnlineQuick = mode === 'quick';
 
   const [questions] = useState<Question[]>(() =>
     buildRound(mode, 1, player.rating),
@@ -101,8 +117,11 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
   const [rivalCorrect, setRivalCorrect] = useState(0);
   const [rivalStreak, setRivalStreak] = useState(0);
   const [rivalMaxStreak, setRivalMaxStreak] = useState(0);
-  const [searching, setSearching] = useState(true);
-  const [rivals, setRivals] = useState<OnlineRival[]>([]);
+  const [searching, setSearching] = useState(!isComputer);
+  const [rivals, setRivals] = useState<OnlineRival[]>(
+    isComputer ? [COMPUTER_RIVAL] : [],
+  );
+  const [answers, setAnswers] = useState<AnswerReviewItem[]>([]);
 
   const timerRef = useRef<number | null>(null);
   const questionStartedAt = useRef(Date.now());
@@ -110,7 +129,7 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
   const isTournament = mode === 'tournament';
   const hasRival = true;
   const yourSkinId = player.equippedSkinId;
-  const rivalName = rivals[0]?.name ?? 'Бот';
+  const rivalName = rivals[0]?.name ?? (isComputer ? 'Компʼютер' : 'Бот');
   const matchNeeded = isTournament ? 2 : 1;
 
   const seriesMult = useMemo(
@@ -132,6 +151,7 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
       finalMaxStreak: number,
       rivalA: number,
       rivalB: number,
+      finalAnswers: AnswerReviewItem[],
     ) => {
       const won = isTournament
         ? finalScore >= rivalA && finalScore >= rivalB
@@ -156,6 +176,7 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
         won,
         xpGained,
         coinsGained,
+        answers: finalAnswers,
       };
 
       if (!resultSaved) {
@@ -182,6 +203,7 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
       nextMaxStreak: number,
       nextRivalA: number,
       nextRivalB: number,
+      nextAnswers: AnswerReviewItem[],
     ) => {
       const isLast = index >= questions.length - 1;
       if (!isLast) {
@@ -194,7 +216,14 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
         return;
       }
 
-      endBattle(nextScore, nextCorrect, nextMaxStreak, nextRivalA, nextRivalB);
+      endBattle(
+        nextScore,
+        nextCorrect,
+        nextMaxStreak,
+        nextRivalA,
+        nextRivalB,
+        nextAnswers,
+      );
     },
     [endBattle, index, questions],
   );
@@ -214,6 +243,17 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
       const isCorrect =
         optionIndex !== null && optionIndex === question.correctIndex;
       setSelected(optionIndex);
+
+      const reviewItem: AnswerReviewItem = {
+        questionId: question.id,
+        text: question.text,
+        options: question.options,
+        selectedIndex: optionIndex,
+        correctIndex: question.correctIndex,
+        correct: isCorrect,
+      };
+      const nextAnswers = [...answers, reviewItem];
+      setAnswers(nextAnswers);
 
       let nextScore = score;
       let nextCorrect = correctCount;
@@ -266,10 +306,18 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
       }
 
       window.setTimeout(() => {
-        goNext(nextScore, nextCorrect, nextMax, nextRivalA, nextRivalB);
+        goNext(
+          nextScore,
+          nextCorrect,
+          nextMax,
+          nextRivalA,
+          nextRivalB,
+          nextAnswers,
+        );
       }, 850);
     },
     [
+      answers,
       correctCount,
       goNext,
       hasRival,
@@ -328,6 +376,9 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
               youName={player.name}
               youEmoji={yourSkinId}
               youLevel={player.level}
+              youRating={player.rating}
+              mode={mode}
+              realOnline={isOnlineQuick}
               onCancel={() => navigate('/')}
               onReady={(found) => {
                 setRivals(found);
@@ -367,6 +418,7 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
                   }
                   answerTimeSec={answerTimeSec}
                   brokenStreak={brokenStreak}
+                  answers={answers}
                   onHome={() => navigate('/')}
                   onRetry={() => navigate(0)}
                 />
@@ -395,6 +447,7 @@ function StandardBattlePage({ mode }: { mode: GameMode }) {
                     Math.round(answerTimeSec / Math.max(1, result.total)) + 4,
                   )}
                   winStreak={player.streak}
+                  answers={answers}
                   onHome={() => navigate('/')}
                   onRetry={() => navigate(0)}
                 />

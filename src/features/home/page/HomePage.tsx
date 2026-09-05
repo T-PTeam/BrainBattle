@@ -279,7 +279,7 @@ export function HomePage() {
         >
           <ModeIcon $accent="#f472b6">🧩</ModeIcon>
           <ModeTitle>{t('duel')}</ModeTitle>
-          <ModeDesc>Логіка, памʼять, математика</ModeDesc>
+          <ModeDesc>Гра проти компʼютера · логіка і памʼять</ModeDesc>
         </ModeCard>
         <ModeWide
           $accent="#f87171"

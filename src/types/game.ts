@@ -37,6 +37,15 @@ export interface PlayerState {
   questsPeriodStart: number | null;
 }
 
+export interface AnswerReviewItem {
+  questionId: string;
+  text: string;
+  options: string[];
+  selectedIndex: number | null;
+  correctIndex: number;
+  correct: boolean;
+}
+
 export interface BattleResult {
   mode: GameMode;
   score: number;
@@ -46,4 +55,5 @@ export interface BattleResult {
   won: boolean;
   xpGained: number;
   coinsGained: number;
+  answers?: AnswerReviewItem[];
 }
